@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Build-from-Scratch | Spring Boot User Registration</title>
+<style>
+:root{--ink:#172235;--muted:#637087;--line:#e1e7ef;--bg:#f4f7fb;--paper:#fff;--blue:#315efb;--blue-soft:#edf2ff;--green:#137a53;--green-soft:#eaf8f1;--amber:#9a6414;--amber-soft:#fff7e8;--code:#111827;--shadow:0 8px 28px rgba(20,35,60,.06)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#111d34,#203d72);color:#fff;padding:38px max(22px,calc((100% - 1440px)/2)) 34px}
+.kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#b9caff;font-weight:800}h1{font-size:clamp(29px,4vw,46px);line-height:1.12;margin:9px 0 12px;max-width:900px}header p{max-width:850px;color:#dce6ff;margin:0}
+header{position:relative;padding-right:max(22px,calc((100% - 1440px)/2 + 145px))}
+.fullscreen-toggle{position:absolute;right:max(22px,calc((100% - 1440px)/2));top:30px;display:inline-flex;align-items:center;gap:8px;border:1px solid #ffffff55;background:#ffffff16;color:#fff;padding:9px 13px;border-radius:10px;font:700 13px system-ui,sans-serif;cursor:pointer}
+.fullscreen-toggle:hover{background:#ffffff28}
+.fullscreen-toggle:focus-visible{outline:3px solid #b9caff;outline-offset:3px}
+@media(max-width:600px){header{padding-right:22px;padding-top:78px}.fullscreen-toggle{top:18px;right:22px}}
+.hero-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.hero-meta span{border:1px solid #ffffff35;background:#ffffff12;padding:5px 10px;border-radius:30px;font-size:12px}
+.layout{max-width:1440px;margin:24px auto;padding:0 20px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px}
+aside{position:sticky;top:14px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:17px;max-height:calc(100vh - 28px);overflow:auto;box-shadow:var(--shadow)}
+.side-title{font-weight:800;margin-bottom:8px}.progress-track{height:7px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:9px 0 5px}.progress-track span{height:100%;display:block;width:0;background:var(--blue);transition:width .2s}.progress-label{font-size:12px;color:var(--muted)}
+nav{margin-top:15px}nav a{display:block;text-decoration:none;color:#526077;padding:7px 9px;border-radius:8px;font-size:13px;margin:2px 0}nav a:hover,nav a.active{background:var(--blue-soft);color:var(--blue);font-weight:750}
+main{min-width:0}.panel,.phase{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:23px;margin-bottom:16px;box-shadow:var(--shadow)}
+h2{font-size:23px;line-height:1.25;margin:0 0 9px}h3{font-size:17px;margin:21px 0 8px}p{margin:8px 0;color:#425168}ul,ol{padding-left:23px;color:#425168}li{margin:5px 0}.muted{color:var(--muted)}.eyebrow{font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:5px}
+.phase-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}.phase-num{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--blue-soft);color:var(--blue);font-weight:900;flex:none}
+.tag{display:inline-block;border-radius:30px;background:var(--blue-soft);color:var(--blue);padding:3px 9px;font-size:11px;font-weight:800}
+.callout{background:#f1f5ff;border-left:3px solid var(--blue);border-radius:0 9px 9px 0;padding:12px 14px;margin:14px 0;color:#35445b}.callout.warn{background:var(--amber-soft);border-left-color:#d18a22}.callout.good{background:var(--green-soft);border-left-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.tile{border:1px solid var(--line);border-radius:12px;padding:13px}.tile b{display:block;margin-bottom:4px}.codebox{background:var(--code);border-radius:12px;overflow:hidden;margin:12px 0 17px}.codebar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#202b3d;color:#d8e0ed;padding:9px 13px;font-size:12px}.codebar button,.btn{border:0;background:#e9efff;color:#254bd1;border-radius:8px;padding:7px 11px;font-weight:750;cursor:pointer}.codebar button:hover,.btn:hover{filter:brightness(.95)}pre{margin:0;padding:16px;color:#e5e7eb;overflow:auto;max-height:570px;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4;white-space:pre}
+.tree{display:block;white-space:pre;tab-size:4;overflow-x:auto;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:15px;font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.inline{font: .92em ui-monospace,monospace;background:#f0f3f8;padding:2px 5px;border-radius:5px}
+.file-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:11px 0}.file-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.file-path{font:12px ui-monospace,monospace;color:#425168;overflow-wrap:anywhere}.file-card p{font-size:13px}
+.step-list{counter-reset:s}.step-list li{margin:8px 0}.check-row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #edf0f4}.check-row input{margin-top:6px;accent-color:var(--blue)}.check-row label{cursor:pointer}
+details.api{border:1px solid var(--line);border-radius:11px;margin:9px 0;overflow:hidden}details.api summary{cursor:pointer;padding:12px 14px;font-weight:750;list-style:none}details.api summary::-webkit-details-marker{display:none}details.api .inside{padding:0 14px 14px}.method{font:800 11px ui-monospace,monospace;background:var(--green-soft);color:var(--green);padding:4px 7px;border-radius:5px;margin-right:7px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:14px 0}.flow span{background:var(--blue-soft);border:1px solid #dbe4ff;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:750}.flow i{font-style:normal;color:#8b96a8}
+footer{max-width:1440px;margin:auto;padding:0 20px 35px;color:var(--muted);font-size:12px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{position:relative;top:auto;max-height:none}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="kicker">Student build-from-scratch edition · Java 21</div>
+ <h1>Build a User Registration REST API with Spring Boot</h1>
+ <p>Start with a fresh Spring Boot project. Create every package and file in the right order, copy the complete code, understand each layer, run the application, and test the APIs.</p>
+ <div class="hero-meta"><span>Spring Boot 3.5.7</span><span>Maven</span><span>Java 21</span><span>ArrayList storage</span><span>Swagger UI</span></div>
+<button id="fullscreenToggle" class="fullscreen-toggle" type="button" aria-label="Enter fullscreen" title="Toggle fullscreen">
+  <span aria-hidden="true">⛶</span>
+  <span id="fullscreenLabel">Fullscreen</span>
+</button>
+</header>
+<div class="layout">
+<aside>
+ <div class="side-title">Student roadmap</div>
+ <div class="progress-track"><span id="progressBar"></span></div><div class="progress-label" id="progressLabel">0 of 15 checkpoints complete</div>
+ <nav id="nav">
+  <a href="#start">Before you begin</a><a href="#phase1">01 · Generate project</a><a href="#phase2">02 · Configure Maven</a><a href="#phase3">03 · Create packages</a><a href="#phase4">04 · Main class</a><a href="#phase5">05 · Model</a><a href="#phase6">06 · DTOs</a><a href="#phase7">07 · Configuration</a><a href="#phase8">08. Common response and error</a><a href="#phase9">09 · Custom exceptions and global handler</a>
+<a href="#phase10">09 · Service</a><a href="#phase11">10 · Controller</a><a href="#phase12">11 · Run & Swagger</a><a href="#phase13">12 · API testing</a><a href="#phase14">13 · Error testing</a><a href="#workflow">Request workflow</a><a href="#troubleshoot">Troubleshooting</a><a href="#checklist">Final checklist</a>
+ </nav>
+</aside>
+<main>
+<section class="panel" id="start">
+ <div class="eyebrow">Read this first</div><h2>What you are going to build</h2>
+ <p>A REST API that lets a client register users and perform CRUD operations. User data is stored in a Java <b>ArrayList</b>, so this version does not use a database.</p>
+ <div class="grid">
+  <div class="tile"><b>Features</b>Register, list, fetch by ID, update and delete users.</div>
+  <div class="tile"><b>Validation</b>Required fields, email format, password length and mobile number.</div>
+  <div class="tile"><b>Password handling</b>BCrypt hashing through Spring's PasswordEncoder.</div>
+  <div class="tile"><b>API documentation</b>Swagger UI generated from OpenAPI.</div>
+ </div>
+ <div class="callout warn"><b>Know the limitation:</b> ArrayList data exists only while the application is running. Restarting the application clears all users. This is a learning exercise, not a production database-backed system.</div>
+ <h3>How to use this guide</h3><ol><li>Follow the numbered phases in order.</li><li>Create the file at the exact path shown.</li><li>Copy the complete code using the button above each code block.</li><li>Save the file, then continue to the next one.</li><li>Run the checkpoints when instructed. Do not skip compile errors.</li></ol>
+</section>
+
+<section class="phase" id="phase1">
+ <div class="phase-head"><div class="phase-num">01</div><div><div class="eyebrow">Project initialization</div><h2>Generate a fresh Spring Boot project</h2></div></div>
+ <p>Open <a href="https://start.spring.io/" target="_blank" rel="noopener">Spring Initializr</a> and select these values:</p>
+ <div class="grid">
+  <div class="tile"><b>Project</b>Maven</div><div class="tile"><b>Language</b>Java</div>
+  <div class="tile"><b>Spring Boot</b>3.5.7</div><div class="tile"><b>Group</b><span class="inline">com.training</span></div>
+  <div class="tile"><b>Artifact</b><span class="inline">user-registration</span></div><div class="tile"><b>Package name</b><span class="inline">com.training.userregistration</span></div>
+  <div class="tile"><b>Packaging</b>Jar</div><div class="tile"><b>Java</b>21</div>
+ </div>
+ <h3>Add these dependencies in Initializr</h3><ul><li>Spring Web</li><li>Validation</li></ul>
+ <p>Click <b>Generate</b>, extract the downloaded ZIP and open the extracted <span class="inline">user-registration</span> folder in VS Code or IntelliJ.</p>
+ <div class="callout">The Spring Boot Test dependency is usually included by the generated starter project. The project source also uses Spring Security Crypto and Springdoc Swagger; those will be added in the next phase.</div>
+ <h3>Verify Java and Maven</h3><div class="codebox"><div class="codebar"><span>Terminal · run from any folder</span><button onclick="copyText('java -version\\nmvn -version')">Copy commands</button></div><pre>java -version
+mvn -version</pre></div>
+ <p>Confirm Java 21 is active and Maven is installed. If either command is not recognized, fix the installation before proceeding.</p>
+</section>
+
+<section class="phase" id="phase2">
+ <div class="phase-head"><div class="phase-num">02</div><div><div class="eyebrow">Build configuration</div><h2>Replace the contents of pom.xml</h2></div></div>
+ <p>Open <span class="inline">pom.xml</span> in the project root. Select all existing content and replace it with the complete file below. This is the Maven configuration used by the uploaded project.</p>
+ <div class="file-card"><div class="file-top"><b>File location</b><span class="file-path">user-registration/pom.xml</span></div><div class="codebox"><div class="codebar"><span>pom.xml · complete file</span><button onclick="copySource('pom.xml')">Copy complete file</button></div><pre id="src-pom.xml"></pre></div></div>
+ <h3>Download dependencies and compile</h3><div class="codebox"><div class="codebar"><span>Terminal · project root (same level as pom.xml)</span><button onclick="copyText('mvn clean install')">Copy command</button></div><pre>mvn clean install</pre></div>
+ <div class="callout good">Checkpoint: Maven should finish with <b>BUILD SUCCESS</b>. If it fails, read the first compilation or dependency error before continuing.</div>
+</section>
+
+<section class="phase" id="phase3">
+ <div class="phase-head"><div class="phase-num">03</div><div><div class="eyebrow">Package structure</div><h2>Create the packages in the correct location</h2></div></div>
+ <p>Inside <span class="inline">src/main/java/com/training/userregistration/</span>, create these six packages. The main application class stays directly inside the base package.</p>
+ <div class="tree">user-registration/
+├── pom.xml
+└── src/
+    └── main/
+        └── java/
+            └── com/
+                └── training/
+                    └── userregistration/
+                        ├── UserRegistrationApplication.java
+                        ├── model/
+                        ├── dto/
+                        ├── service/
+                        ├── controller/
+                        ├── config/
+                        ├── common/\n        │   ├── ApiResponse.java\n        │   ├── ErrorResponse.java\n        │   └── exception/</div>
+ <h3>How to create each package in VS Code</h3><ol><li>Expand <span class="inline">src/main/java</span> in Explorer.</li><li>Expand <span class="inline">com.training.userregistration</span> (or its nested folders).</li><li>Right-click the <span class="inline">userregistration</span> base package and choose <b>New Folder</b> or <b>New Package</b>.</li><li>Create: <span class="inline">model</span>, <span class="inline">dto</span>, <span class="inline">service</span>, <span class="inline">controller</span>, <span class="inline">config</span> and <span class="inline">exception</span>.</li></ol>
+ <div class="callout warn"><b>Common mistake:</b> do not create these packages alongside <span class="inline">com</span> or inside <span class="inline">src/main/resources</span>. They must be under the main application package.</div>
+</section>
+
+<section class="phase" id="phase4">
+ <div class="phase-head"><div class="phase-num">04</div><div><div class="eyebrow">Application entry point</div><h2>Create UserRegistrationApplication.java</h2></div></div>
+ <p><b>Create at:</b> <span class="file-path">src/main/java/com/training/userregistration/UserRegistrationApplication.java</span></p>
+ <p>This is the starting point of the Spring Boot application. <span class="inline">@SpringBootApplication</span> enables auto-configuration and component scanning.</p>
+ <div class="codebox"><div class="codebar"><span>UserRegistrationApplication.java · complete file</span><button onclick="copySource('UserRegistrationApplication.java')">Copy complete file</button></div><pre id="src-UserRegistrationApplication.java"></pre></div>
+ <h3>Run a first startup check</h3><div class="codebox"><div class="codebar"><span>Terminal · project root</span><button onclick="copyText('mvn spring-boot:run')">Copy command</button></div><pre>mvn spring-boot:run</pre></div>
+ <p>Confirm the application starts on port 8080. Stop it with <span class="inline">Ctrl + C</span> before creating the remaining classes.</p>
+</section>
+
+<section class="phase" id="phase5">
+ <div class="phase-head"><div class="phase-num">05</div><div><div class="eyebrow">Model layer</div><h2>Create User.java</h2></div></div>
+ <p><b>Create at:</b> <span class="file-path">src/main/java/com/training/userregistration/model/User.java</span></p>
+ <p>The model represents one user object. It contains the fields used by the application, constructors, getters and setters.</p>
+ <div class="codebox"><div class="codebar"><span>model/User.java · complete file</span><button onclick="copySource('User.java')">Copy complete file</button></div><pre id="src-User.java"></pre></div>
+ <div class="callout">The password field is part of the internal model, but the API must not expose it. The response DTO created later deliberately excludes the password.</div>
+</section>
+
+<section class="phase" id="phase6">
+ <div class="phase-head"><div class="phase-num">06</div><div><div class="eyebrow">DTO layer</div><h2>Create the three DTO files</h2></div></div>
+ <p>DTO stands for Data Transfer Object. These classes define the data exchanged between the client and the API.</p>
+ <div class="file-card"><b>1. RegisterRequest.java</b><p><span class="file-path">src/main/java/com/training/userregistration/dto/RegisterRequest.java</span></p><p>Receives registration details. Validation annotations check required fields, email format, password length and mobile number.</p><div class="codebox"><div class="codebar"><span>RegisterRequest.java</span><button onclick="copySource('RegisterRequest.java')">Copy complete file</button></div><pre id="src-RegisterRequest.java"></pre></div></div>
+ <div class="file-card"><b>2. UpdateUserRequest.java</b><p><span class="file-path">src/main/java/com/training/userregistration/dto/UpdateUserRequest.java</span></p><p>Receives profile fields for an update. Password is not included, so a profile update does not change the password.</p><div class="codebox"><div class="codebar"><span>UpdateUserRequest.java</span><button onclick="copySource('UpdateUserRequest.java')">Copy complete file</button></div><pre id="src-UpdateUserRequest.java"></pre></div></div>
+ <div class="file-card"><b>3. UserResponse.java</b><p><span class="file-path">src/main/java/com/training/userregistration/dto/UserResponse.java</span></p><p>Defines the public user details returned to the client. It is a Java record and has no password component.</p><div class="codebox"><div class="codebar"><span>UserResponse.java</span><button onclick="copySource('UserResponse.java')">Copy complete file</button></div><pre id="src-UserResponse.java"></pre></div></div>
+ <div class="callout good">Checkpoint: all three DTO files should be saved under the <span class="inline">dto</span> package. Check the package declaration at the top of each file.</div>
+</section>
+
+<section class="phase" id="phase7">
+ <div class="phase-head"><div class="phase-num">07</div><div><div class="eyebrow">Configuration layer</div><h2>Create the configuration classes</h2></div></div>
+ <div class="file-card"><b>1. PasswordConfig.java</b><p><span class="file-path">src/main/java/com/training/userregistration/config/PasswordConfig.java</span></p><p><span class="inline">@Configuration</span> marks a configuration class. <span class="inline">@Bean</span> registers the returned PasswordEncoder in the Spring container. UserService receives it through constructor injection.</p><div class="codebox"><div class="codebar"><span>PasswordConfig.java</span><button onclick="copySource('PasswordConfig.java')">Copy complete file</button></div><pre id="src-PasswordConfig.java"></pre></div></div>
+ <div class="file-card"><b>2. OpenApiConfig.java</b><p><span class="file-path">src/main/java/com/training/userregistration/config/OpenApiConfig.java</span></p><p>Sets the API title, version and description used by OpenAPI documentation.</p><div class="codebox"><div class="codebar"><span>OpenApiConfig.java</span><button onclick="copySource('OpenApiConfig.java')">Copy complete file</button></div><pre id="src-OpenApiConfig.java"></pre></div></div>
+</section>
+
+<section class="phase" id="phase8">
+ <div class="phase-head"><div class="phase-num">08</div><div><div class="eyebrow">Common response layer</div><h2>Create the common response classes</h2></div></div>
+ <p>Create the <span class="file-path">common</span> package directly under <span class="file-path">com.training.userregistration</span>. These classes define a consistent structure for successful API responses and error responses.</p>
+ <div class="file-card"><b>1. ApiResponse.java</b><p><span class="file-path">src/main/java/com/training/userregistration/common/ApiResponse.java</span></p><p>Use this generic response wrapper for successful API operations. The <code>data</code> field can hold one user, a list of users, or null.</p><div class="codebox"><div class="codebar"><span>ApiResponse.java · complete file</span><button onclick="copySource('ApiResponse.java')">Copy complete file</button></div><pre id="src-ApiResponse.java"></pre></div></div>
+ <div class="file-card"><b>2. ErrorResponse.java</b><p><span class="file-path">src/main/java/com/training/userregistration/common/ErrorResponse.java</span></p><p>This class represents errors returned by the API. It includes the time, HTTP status, error category, readable message and optional field-level validation errors.</p><div class="codebox"><div class="codebar"><span>ErrorResponse.java · complete file</span><button onclick="copySource('ErrorResponse.java')">Copy complete file</button></div><pre id="src-ErrorResponse.java"></pre></div></div>
+ <div class="callout">Create these two files before the exception handler. The handler in the next step will use <code>ErrorResponse</code>, while the controller will use <code>ApiResponse</code>.</div>
+</section>
+
+<section class="phase" id="phase9">
+ <div class="phase-head"><div class="phase-num">09</div><div><div class="eyebrow">Common exception layer</div><h2>Create custom exceptions and the global exception handler</h2></div></div>
+ <p>Inside the <span class="file-path">common</span> package, create a nested package named <span class="file-path">exception</span>. All custom exceptions and the global handler belong here.</p>
+ <div class="file-card"><b>1. ResourceNotFoundException.java</b><p><span class="file-path">src/main/java/com/training/userregistration/common/exception/ResourceNotFoundException.java</span></p><p>Throw this when the requested user ID does not exist. It will be converted to HTTP 404 by the global handler.</p><div class="codebox"><div class="codebar"><span>ResourceNotFoundException.java</span><button onclick="copySource('ResourceNotFoundException.java')">Copy complete file</button></div><pre id="src-ResourceNotFoundException.java"></pre></div></div>
+ <div class="file-card"><b>2. DuplicateEmailException.java</b><p><span class="file-path">src/main/java/com/training/userregistration/common/exception/DuplicateEmailException.java</span></p><p>Throw this when a registration or update attempts to use an email address already assigned to another user. It becomes HTTP 409.</p><div class="codebox"><div class="codebar"><span>DuplicateEmailException.java</span><button onclick="copySource('DuplicateEmailException.java')">Copy complete file</button></div><pre id="src-DuplicateEmailException.java"></pre></div></div>
+ <div class="file-card"><b>3. GlobalExceptionHandler.java</b><p><span class="file-path">src/main/java/com/training/userregistration/common/exception/GlobalExceptionHandler.java</span></p><p><code>@RestControllerAdvice</code> handles exceptions centrally. It returns 404 for missing users, 409 for duplicate email, 400 for validation failures and 500 for unexpected exceptions. All errors use the <code>ErrorResponse</code> structure.</p><div class="codebox"><div class="codebar"><span>GlobalExceptionHandler.java · complete file</span><button onclick="copySource('GlobalExceptionHandler.java')">Copy complete file</button></div><pre id="src-GlobalExceptionHandler.java"></pre></div></div>
+ <div class="callout warn">The package declaration at the top of each of these three files must be <code>com.training.userregistration.common.exception</code>. The handler imports <code>com.training.userregistration.common.ErrorResponse</code>.</div>
+</section>
+
+<section class="phase" id="phase10">
+ <div class="phase-head"><div class="phase-num">09</div><div><div class="eyebrow">Business logic layer</div><h2>Create UserService.java</h2></div></div>
+ <p><b>Create at:</b> <span class="file-path">src/main/java/com/training/userregistration/service/UserService.java</span></p>
+ <p>This class implements registration, get all, get by ID, update, delete, duplicate email checks, email normalization and conversion to UserResponse.</p>
+ <div class="grid"><div class="tile"><b>register()</b>Normalize email, check duplicate, hash password, create user and add to ArrayList.</div><div class="tile"><b>getAllUsers()</b>Stream through users and map to response DTOs.</div><div class="tile"><b>getUserById()</b>Find the user or throw ResourceNotFoundException.</div><div class="tile"><b>updateUser()</b>Find user, check email uniqueness and update profile fields.</div><div class="tile"><b>deleteUser()</b>Find and remove the user.</div><div class="tile"><b>toResponse()</b>Build response data without the password.</div></div>
+ <div class="codebox"><div class="codebar"><span>UserService.java · complete implementation</span><button onclick="copySource('UserService.java')">Copy complete file</button></div><pre id="src-UserService.java"></pre></div>
+ <h3>Java concepts to identify</h3><ul><li><span class="inline">ArrayList</span> for in-memory storage.</li><li><span class="inline">stream()</span>, <span class="inline">anyMatch()</span>, <span class="inline">filter()</span> and <span class="inline">findFirst()</span>.</li><li><span class="inline">orElseThrow()</span> for missing users.</li><li><span class="inline">this::toResponse</span> as a method reference.</li><li>Constructor injection for PasswordEncoder.</li></ul>
+ <div class="callout warn">The service directly uses an ArrayList. There is no Repository layer or database in this project. This collection is for learning and is not suitable as concurrent production storage.</div>
+</section>
+
+<section class="phase" id="phase11">
+ <div class="phase-head"><div class="phase-num">11</div><div><div class="eyebrow">REST controller layer</div><h2>Create UserController.java</h2></div></div>
+ <p><b>Create at:</b> <span class="file-path">src/main/java/com/training/userregistration/controller/UserController.java</span></p>
+ <p>The controller receives HTTP requests, validates request DTOs and calls UserService. Business logic remains in the service.</p>
+ <div class="codebox"><div class="codebar"><span>UserController.java · complete file</span><button onclick="copySource('UserController.java')">Copy complete file</button></div><pre id="src-UserController.java"></pre></div>
+ <div class="grid"><div class="tile"><b>@RestController</b>Declares a REST controller.</div><div class="tile"><b>@RequestMapping</b>Sets the base route /api/users.</div><div class="tile"><b>@RequestBody</b>Binds JSON to a DTO.</div><div class="tile"><b>@PathVariable</b>Reads the user ID from the URL.</div><div class="tile"><b>@PostMapping / @GetMapping</b>Maps HTTP methods to Java methods.</div><div class="tile"><b>ResponseEntity</b>Controls status code and response body.</div></div>
+</section>
+
+<section class="phase" id="phase12">
+ <div class="phase-head"><div class="phase-num">12</div><div><div class="eyebrow">Compile, run and document</div><h2>Build the complete project</h2></div></div>
+ <p>At this point, all files should be created. Confirm the final structure:</p>
+ <div class="tree">user-registration/
+├── pom.xml
+└── src/
+    └── main/
+        ├── java/com/training/userregistration/
+        │   ├── UserRegistrationApplication.java
+        │   ├── model/User.java
+        │   ├── dto/
+        │   │   ├── RegisterRequest.java
+        │   │   ├── UpdateUserRequest.java
+        │   │   └── UserResponse.java
+        │   ├── config/
+        │   │   ├── PasswordConfig.java
+        │   │   └── OpenApiConfig.java
+        │   ├── exception/
+        │   │   ├── ResourceNotFoundException.java
+        │   │   ├── DuplicateEmailException.java
+        │   │   └── GlobalExceptionHandler.java
+        │   ├── service/UserService.java
+        │   └── controller/UserController.java
+        └── resources/</div>
+ <h3>Compile and package</h3><div class="codebox"><div class="codebar"><span>Terminal · project root</span><button onclick="copyText('mvn clean install')">Copy command</button></div><pre>mvn clean install</pre></div>
+ <h3>Start the server</h3><div class="codebox"><div class="codebar"><span>Terminal</span><button onclick="copyText('mvn spring-boot:run')">Copy command</button></div><pre>mvn spring-boot:run</pre></div>
+ <p>Expected log messages include Tomcat starting on port 8080 and the application started successfully.</p>
+ <h3>Open Swagger UI</h3><p><a href="http://localhost:8080/swagger-ui/index.html" target="_blank" rel="noopener">http://localhost:8080/swagger-ui/index.html</a></p>
+ <p>OpenAPI JSON: <a href="http://localhost:8080/v3/api-docs" target="_blank" rel="noopener">http://localhost:8080/v3/api-docs</a></p>
+</section>
+
+<section class="phase" id="phase13">
+ <div class="phase-head"><div class="phase-num">13</div><div><div class="eyebrow">API verification</div><h2>Test the CRUD APIs in sequence</h2></div></div>
+ <p>Use Swagger UI or Postman. Start with registration, then use the returned ID in the following requests.</p>
+ <details class="api" open><summary><span class="method">POST</span> /api/users/register — Register a user</summary><div class="inside"><p>Expected status: <b>201 Created</b>.</p><div class="codebox"><div class="codebar"><span>Request JSON</span><button onclick="copyText('{\\n  &quot;firstName&quot;: &quot;Arun&quot;,\\n  &quot;lastName&quot;: &quot;Kumar&quot;,\\n  &quot;email&quot;: &quot;arun@example.com&quot;,\\n  &quot;password&quot;: &quot;StrongPass123&quot;,\\n  &quot;mobileNumber&quot;: &quot;9876543210&quot;\\n}')">Copy JSON</button></div><pre>{
+  "firstName": "Arun",
+  "lastName": "Kumar",
+  "email": "arun@example.com",
+  "password": "StrongPass123",
+  "mobileNumber": "9876543210"
+}</pre></div><p>Expected response: ID is generated; password is not returned.</p><pre>{
+  "id": 1,
+  "firstName": "Arun",
+  "lastName": "Kumar",
+  "email": "arun@example.com",
+  "mobileNumber": "9876543210"
+}</pre></div></details>
+ <details class="api"><summary><span class="method">POST</span> /api/users/register — Register another user</summary><div class="inside"><p>Use a different email, for example <span class="inline">priya@example.com</span>. Expected status <b>201 Created</b>; the next generated ID should be 2 in a fresh run.</p></div></details>
+ <details class="api"><summary><span class="method">GET</span> /api/users — Get all users</summary><div class="inside"><p>Expected status: <b>200 OK</b>. Returns a JSON array of UserResponse objects.</p></div></details>
+ <details class="api"><summary><span class="method">GET</span> /api/users/1 — Get user by ID</summary><div class="inside"><p>Expected status: <b>200 OK</b> when ID 1 exists. Otherwise, 404 Not Found.</p></div></details>
+ <details class="api"><summary><span class="method">PUT</span> /api/users/1 — Update user profile</summary><div class="inside"><p>Expected status: <b>200 OK</b>. Send firstName, lastName, email and mobileNumber. Do not send a password; it is not part of UpdateUserRequest.</p><pre>{
+  "firstName": "Arun Raj",
+  "lastName": "Kumar",
+  "email": "arun@example.com",
+  "mobileNumber": "9876543210"
+}</pre></div></details>
+ <details class="api"><summary><span class="method" style="background:#fff0ef;color:#b23b35">DELETE</span> /api/users/1 — Delete user</summary><div class="inside"><p>Expected status: <b>204 No Content</b>. Then call GET /api/users/1 again; expected status is 404 Not Found.</p></div></details>
+</section>
+
+<section class="phase" id="phase14">
+ <div class="phase-head"><div class="phase-num">14</div><div><div class="eyebrow">Negative testing</div><h2>Test validation and exception scenarios</h2></div></div>
+ <p>Try each scenario through Swagger or Postman and verify the HTTP status code.</p>
+ <div class="grid">
+  <div class="tile">Register an email already in use<br><b>409 Conflict</b></div>
+  <div class="tile">Invalid email format<br><b>400 Bad Request</b></div>
+  <div class="tile">Missing first name<br><b>400 Bad Request</b></div>
+  <div class="tile">Mobile number with fewer or more than 10 digits<br><b>400 Bad Request</b></div>
+  <div class="tile">Password shorter than 8 characters<br><b>400 Bad Request</b></div>
+  <div class="tile">Get a non-existing user ID<br><b>404 Not Found</b></div>
+  <div class="tile">Update a non-existing user ID<br><b>404 Not Found</b></div>
+  <div class="tile">Delete a non-existing user ID<br><b>404 Not Found</b></div>
+ </div>
+ <div class="callout warn">If you restart the application, the ArrayList is empty and IDs start again from 1. Register test users again before repeating the CRUD sequence.</div>
+</section>
+
+<section class="panel" id="workflow">
+ <div class="eyebrow">Concept recap</div><h2>Understand the complete request workflow</h2>
+ <p>When a client registers a user, the request follows this path:</p>
+ <div class="flow"><span>Postman / Swagger</span><i>→</i><span>JSON request</span><i>→</i><span>Controller</span><i>→</i><span>DTO validation</span><i>→</i><span>Service</span><i>→</i><span>User model</span><i>→</i><span>ArrayList</span></div>
+ <p>The response travels back through the service and controller. The service converts User into UserResponse, which deliberately excludes the password.</p>
+ <div class="grid">
+  <div class="tile"><b>DTO</b>Defines the input and output data contract at the API boundary.</div>
+  <div class="tile"><b>Config / Bean</b>PasswordConfig provides the PasswordEncoder object for dependency injection.</div>
+  <div class="tile"><b>Exception handler</b>ApiResponse standardizes successful results; ErrorResponse and GlobalExceptionHandler standardize error results.</div>
+  <div class="tile"><b>Service</b>Contains business rules and directly operates on the ArrayList.</div>
+ </div>
+ <div class="callout">There is no Repository or database in this edition. In the next project, you can replace ArrayList storage with Spring Data MongoDB and introduce a Repository between Service and the database.</div>
+</section>
+
+<section class="panel" id="troubleshoot">
+ <div class="eyebrow">When something goes wrong</div><h2>Common errors and what to check</h2>
+ <details class="api"><summary>mvn: command not found</summary><div class="inside">Maven is not installed or its executable is not on PATH. Verify with <span class="inline">mvn -version</span>. Install Maven or use the Maven Wrapper if the generated project includes <span class="inline">mvnw</span>.</div></details>
+ <details class="api"><summary>Unsupported class file / Java version error</summary><div class="inside">Check <span class="inline">java -version</span> and the IDE's configured JDK. This project targets Java 21; make sure Maven and the IDE use JDK 21.</div></details>
+ <details class="api"><summary>package ... does not exist / cannot find symbol</summary><div class="inside">Check that the file is in the correct package folder and that its first <span class="inline">package</span> declaration matches the folder path. Also check spelling and capitalization of class names and imports.</div></details>
+ <details class="api"><summary>No qualifying bean of type PasswordEncoder</summary><div class="inside">Confirm PasswordConfig is under <span class="inline">com.training.userregistration</span>, is annotated with <span class="inline">@Configuration</span>, and defines a <span class="inline">@Bean</span> method returning PasswordEncoder.</div></details>
+ <details class="api"><summary>Port 8080 is already in use</summary><div class="inside">Stop the other application using port 8080, or configure a different server port in application.properties. On macOS, identify the process with <span class="inline">lsof -i :8080</span> and stop the correct process.</div></details>
+ <details class="api"><summary>Swagger UI returns 404</summary><div class="inside">Confirm the application started successfully and the Springdoc dependency is present in pom.xml. Then open <span class="inline">/swagger-ui/index.html</span>.</div></details>
+ <details class="api"><summary>API returns 400 validation errors</summary><div class="inside">Check JSON property names, required fields, email format, password length and the exact 10-digit mobile number. Confirm controller parameters use <span class="inline">@Valid</span>.</div></details>
+</section>
+
+<section class="panel" id="checklist">
+ <div class="eyebrow">Student progress tracker</div><h2>Final completion checklist</h2><p class="muted">Tick an item only after completing and verifying it. The progress bar updates automatically while this page is open.</p>
+ <div id="checkItems"></div>
+ <div class="callout good" id="completeMessage" style="display:none">All checkpoints are marked complete. You have worked through the full ArrayList-based User Registration API build.</div>
+</section>
+<section class="panel">
+ <h2>What you should be able to explain</h2>
+ <ul><li>Why the project has separate Model, DTO, Service, Controller, Config and Exception packages.</li><li>How a JSON request becomes a Java DTO and how validation is triggered.</li><li>How Spring injects the PasswordEncoder bean into UserService.</li><li>Why business logic belongs in the service rather than the controller.</li><li>How custom exceptions become HTTP 404 and 409 responses.</li><li>Why the ArrayList loses data when the application restarts.</li></ul>
+ <p class="muted">Source basis: the actual pom.xml and Java source files in the uploaded stage-03-user-registration-AL project. The walkthrough instructions and checkpoints are added to make the source easier to build from a blank project.</p>
+</section>
+</main>
+</div>
+<footer>Spring Boot User Registration · Student Build-from-Scratch Edition</footer>
+<script>
+const sourceFiles = {"pom.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\"\n         xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n         xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd\">\n    <modelVersion>4.0.0</modelVersion>\n\n    <parent>\n        <groupId>org.springframework.boot</groupId>\n        <artifactId>spring-boot-starter-parent</artifactId>\n        <version>3.5.7</version>\n        <relativePath/>\n    </parent>\n\n    <groupId>com.training</groupId>\n    <artifactId>user-registration</artifactId>\n    <version>0.0.1-SNAPSHOT</version>\n    <name>user-registration</name>\n    <description>Spring Boot User Registration API using ArrayList</description>\n\n    <properties>\n        <java.version>21</java.version>\n    </properties>\n\n    <dependencies>\n        <dependency>\n            <groupId>org.springframework.boot</groupId>\n            <artifactId>spring-boot-starter-web</artifactId>\n        </dependency>\n        <dependency>\n            <groupId>org.springframework.boot</groupId>\n            <artifactId>spring-boot-starter-validation</artifactId>\n        </dependency>\n        <dependency>\n            <groupId>org.springframework.security</groupId>\n            <artifactId>spring-security-crypto</artifactId>\n        </dependency>\n        <dependency>\n            <groupId>org.springdoc</groupId>\n            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>\n            <version>2.8.9</version>\n        </dependency>\n        <dependency>\n            <groupId>org.springframework.boot</groupId>\n            <artifactId>spring-boot-starter-test</artifactId>\n            <scope>test</scope>\n        </dependency>\n    </dependencies>\n\n    <build>\n        <plugins>\n            <plugin>\n                <groupId>org.springframework.boot</groupId>\n                <artifactId>spring-boot-maven-plugin</artifactId>\n            </plugin>\n        </plugins>\n    </build>\n</project>\n", "UserRegistrationApplication.java": "package com.training.userregistration;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\n\n@SpringBootApplication\npublic class UserRegistrationApplication {\n\n    public static void main(String[] args) {\n        SpringApplication.run(UserRegistrationApplication.class, args);\n    }\n}\n", "User.java": "package com.training.userregistration.model;\n\npublic class User {\n\n    private Integer id;\n    private String firstName;\n    private String lastName;\n    private String email;\n\n    // Store a BCrypt hash, never the original password.\n    private String password;\n\n    private String mobileNumber;\n\n    public User() {\n    }\n\n    public User(Integer id, String firstName, String lastName,\n                String email, String password, String mobileNumber) {\n        this.id = id;\n        this.firstName = firstName;\n        this.lastName = lastName;\n        this.email = email;\n        this.password = password;\n        this.mobileNumber = mobileNumber;\n    }\n\n    public Integer getId() { return id; }\n    public void setId(Integer id) { this.id = id; }\n\n    public String getFirstName() { return firstName; }\n    public void setFirstName(String firstName) { this.firstName = firstName; }\n\n    public String getLastName() { return lastName; }\n    public void setLastName(String lastName) { this.lastName = lastName; }\n\n    public String getEmail() { return email; }\n    public void setEmail(String email) { this.email = email; }\n\n    public String getPassword() { return password; }\n    public void setPassword(String password) { this.password = password; }\n\n    public String getMobileNumber() { return mobileNumber; }\n    public void setMobileNumber(String mobileNumber) { this.mobileNumber = mobileNumber; }\n}\n", "RegisterRequest.java": "package com.training.userregistration.dto;\n\nimport jakarta.validation.constraints.Email;\nimport jakarta.validation.constraints.NotBlank;\nimport jakarta.validation.constraints.Pattern;\nimport jakarta.validation.constraints.Size;\n\npublic class RegisterRequest {\n\n    @NotBlank(message = \"First name is required\")\n    @Size(max = 50, message = \"First name cannot exceed 50 characters\")\n    private String firstName;\n\n    @NotBlank(message = \"Last name is required\")\n    @Size(max = 50, message = \"Last name cannot exceed 50 characters\")\n    private String lastName;\n\n    @NotBlank(message = \"Email is required\")\n    @Email(message = \"Enter a valid email address\")\n    private String email;\n\n    @NotBlank(message = \"Password is required\")\n    @Size(min = 8, max = 72, message = \"Password must be between 8 and 72 characters\")\n    private String password;\n\n    @NotBlank(message = \"Mobile number is required\")\n    @Pattern(regexp = \"^[0-9]{10}$\", message = \"Mobile number must contain exactly 10 digits\")\n    private String mobileNumber;\n\n    public String getFirstName() { return firstName; }\n    public void setFirstName(String firstName) { this.firstName = firstName; }\n\n    public String getLastName() { return lastName; }\n    public void setLastName(String lastName) { this.lastName = lastName; }\n\n    public String getEmail() { return email; }\n    public void setEmail(String email) { this.email = email; }\n\n    public String getPassword() { return password; }\n    public void setPassword(String password) { this.password = password; }\n\n    public String getMobileNumber() { return mobileNumber; }\n    public void setMobileNumber(String mobileNumber) { this.mobileNumber = mobileNumber; }\n}\n", "UpdateUserRequest.java": "package com.training.userregistration.dto;\n\nimport jakarta.validation.constraints.Email;\nimport jakarta.validation.constraints.NotBlank;\nimport jakarta.validation.constraints.Pattern;\nimport jakarta.validation.constraints.Size;\n\npublic class UpdateUserRequest {\n\n    @NotBlank(message = \"First name is required\")\n    @Size(max = 50)\n    private String firstName;\n\n    @NotBlank(message = \"Last name is required\")\n    @Size(max = 50)\n    private String lastName;\n\n    @NotBlank(message = \"Email is required\")\n    @Email(message = \"Enter a valid email address\")\n    private String email;\n\n    @NotBlank(message = \"Mobile number is required\")\n    @Pattern(regexp = \"^[0-9]{10}$\", message = \"Mobile number must contain exactly 10 digits\")\n    private String mobileNumber;\n\n    public String getFirstName() { return firstName; }\n    public void setFirstName(String firstName) { this.firstName = firstName; }\n\n    public String getLastName() { return lastName; }\n    public void setLastName(String lastName) { this.lastName = lastName; }\n\n    public String getEmail() { return email; }\n    public void setEmail(String email) { this.email = email; }\n\n    public String getMobileNumber() { return mobileNumber; }\n    public void setMobileNumber(String mobileNumber) { this.mobileNumber = mobileNumber; }\n}\n", "UserResponse.java": "package com.training.userregistration.dto;\n\npublic record UserResponse(\n        Integer id,\n        String firstName,\n        String lastName,\n        String email,\n        String mobileNumber\n) {\n}\n", "PasswordConfig.java": "package com.training.userregistration.config;\n\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Configuration;\nimport org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;\nimport org.springframework.security.crypto.password.PasswordEncoder;\n\n@Configuration\npublic class PasswordConfig {\n\n    @Bean\n    public PasswordEncoder passwordEncoder() {\n        return new BCryptPasswordEncoder();\n    }\n}\n", "OpenApiConfig.java": "package com.training.userregistration.config;\n\nimport io.swagger.v3.oas.annotations.OpenAPIDefinition;\nimport io.swagger.v3.oas.annotations.info.Info;\nimport org.springframework.context.annotation.Configuration;\n\n@Configuration\n@OpenAPIDefinition(info = @Info(\n        title = \"User Registration API\",\n        version = \"1.0\",\n        description = \"Beginner Spring Boot user registration and CRUD API\"\n))\npublic class OpenApiConfig {\n}\n", "UserService.java": "package com.training.userregistration.service;\n\nimport com.training.userregistration.dto.RegisterRequest;\nimport com.training.userregistration.dto.UpdateUserRequest;\nimport com.training.userregistration.dto.UserResponse;\nimport com.training.userregistration.common.exception.DuplicateEmailException;\nimport com.training.userregistration.common.exception.ResourceNotFoundException;\nimport com.training.userregistration.model.User;\nimport org.springframework.security.crypto.password.PasswordEncoder;\nimport org.springframework.stereotype.Service;\n\nimport java.util.ArrayList;\nimport java.util.List;\nimport java.util.Locale;\n\n@Service\npublic class UserService {\n\n    // Temporary in-memory storage. Data is lost when the application stops.\n    private final List<User> users = new ArrayList<>();\n\n    private final PasswordEncoder passwordEncoder;\n    private int nextId = 1;\n\n    public UserService(PasswordEncoder passwordEncoder) {\n        this.passwordEncoder = passwordEncoder;\n    }\n\n    public UserResponse register(RegisterRequest request) {\n        String email = normalizeEmail(request.getEmail());\n\n        boolean emailExists = users.stream()\n                .anyMatch(user -> user.getEmail().equalsIgnoreCase(email));\n\n        if (emailExists) {\n            throw new DuplicateEmailException(\"An account with this email already exists\");\n        }\n\n        User user = new User(\n                nextId++,\n                request.getFirstName().trim(),\n                request.getLastName().trim(),\n                email,\n                passwordEncoder.encode(request.getPassword()),\n                request.getMobileNumber()\n        );\n\n        users.add(user);\n        return toResponse(user);\n    }\n\n    public List<UserResponse> getAllUsers() {\n        return users.stream()\n                .map(this::toResponse)\n                .toList();\n    }\n\n    public UserResponse getUserById(Integer id) {\n        return toResponse(findUser(id));\n    }\n\n    public UserResponse updateUser(Integer id, UpdateUserRequest request) {\n        User user = findUser(id);\n        String email = normalizeEmail(request.getEmail());\n\n        boolean emailUsedByAnotherUser = users.stream()\n                .anyMatch(existing -> existing.getEmail().equalsIgnoreCase(email)\n                        && !existing.getId().equals(id));\n\n        if (emailUsedByAnotherUser) {\n            throw new DuplicateEmailException(\"That email is already used by another user\");\n        }\n\n        user.setFirstName(request.getFirstName().trim());\n        user.setLastName(request.getLastName().trim());\n        user.setEmail(email);\n        user.setMobileNumber(request.getMobileNumber());\n\n        return toResponse(user);\n    }\n\n    public void deleteUser(Integer id) {\n        User user = findUser(id);\n        users.remove(user);\n    }\n\n    private User findUser(Integer id) {\n        return users.stream()\n                .filter(user -> user.getId().equals(id))\n                .findFirst()\n                .orElseThrow(() -> new ResourceNotFoundException(\"User not found with id: \" + id));\n    }\n\n    private String normalizeEmail(String email) {\n        return email.trim().toLowerCase(Locale.ROOT);\n    }\n\n    private UserResponse toResponse(User user) {\n        // Password is intentionally excluded from all API responses.\n        return new UserResponse(\n                user.getId(),\n                user.getFirstName(),\n                user.getLastName(),\n                user.getEmail(),\n                user.getMobileNumber()\n        );\n    }\n}\n", "UserController.java": "package com.training.userregistration.controller;\n\nimport com.training.userregistration.common.ApiResponse;\nimport com.training.userregistration.dto.RegisterRequest;\nimport com.training.userregistration.dto.UpdateUserRequest;\nimport com.training.userregistration.dto.UserResponse;\nimport com.training.userregistration.service.UserService;\nimport io.swagger.v3.oas.annotations.Operation;\nimport jakarta.validation.Valid;\nimport org.springframework.http.HttpStatus;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.web.bind.annotation.*;\n\nimport java.util.List;\n\n@RestController\n@RequestMapping(\"/api/users\")\npublic class UserController {\n\n    private final UserService userService;\n\n    public UserController(UserService userService) {\n        this.userService = userService;\n    }\n\n    @Operation(summary = \"Register a new user\")\n    @PostMapping(\"/register\")\n    public ResponseEntity<ApiResponse<UserResponse>> register(\n            @Valid @RequestBody RegisterRequest request) {\n        UserResponse user = userService.register(request);\n        return ResponseEntity.status(HttpStatus.CREATED)\n                .body(ApiResponse.success(\"User registered successfully\", user));\n    }\n\n    @Operation(summary = \"Get all registered users\")\n    @GetMapping\n    public ResponseEntity<ApiResponse<List<UserResponse>>> getAllUsers() {\n        return ResponseEntity.ok(\n                ApiResponse.success(\"Users retrieved successfully\", userService.getAllUsers()));\n    }\n\n    @Operation(summary = \"Get a user by ID\")\n    @GetMapping(\"/{id}\")\n    public ResponseEntity<ApiResponse<UserResponse>> getUserById(@PathVariable Integer id) {\n        return ResponseEntity.ok(\n                ApiResponse.success(\"User retrieved successfully\", userService.getUserById(id)));\n    }\n\n    @Operation(summary = \"Update user details\")\n    @PutMapping(\"/{id}\")\n    public ResponseEntity<ApiResponse<UserResponse>> updateUser(\n            @PathVariable Integer id,\n            @Valid @RequestBody UpdateUserRequest request) {\n        return ResponseEntity.ok(\n                ApiResponse.success(\"User updated successfully\", userService.updateUser(id, request)));\n    }\n\n    @Operation(summary = \"Delete a user\")\n    @DeleteMapping(\"/{id}\")\n    public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable Integer id) {\n        userService.deleteUser(id);\n        return ResponseEntity.ok(ApiResponse.success(\"User deleted successfully\", null));\n    }\n}\n", "ApiResponse.java": "package com.training.userregistration.common;\n\nimport java.time.LocalDateTime;\n\npublic record ApiResponse<T>(\n        boolean success,\n        String message,\n        T data,\n        LocalDateTime timestamp\n) {\n    public static <T> ApiResponse<T> success(String message, T data) {\n        return new ApiResponse<>(true, message, data, LocalDateTime.now());\n    }\n}\n", "ErrorResponse.java": "package com.training.userregistration.common;\n\nimport java.time.LocalDateTime;\nimport java.util.Map;\n\npublic record ErrorResponse(\n        LocalDateTime timestamp,\n        int status,\n        String error,\n        String message,\n        Map<String, String> validationErrors\n) {\n}\n", "ResourceNotFoundException.java": "package com.training.userregistration.common.exception;\n\npublic class ResourceNotFoundException extends RuntimeException {\n    public ResourceNotFoundException(String message) {\n        super(message);\n    }\n}\n", "DuplicateEmailException.java": "package com.training.userregistration.common.exception;\n\npublic class DuplicateEmailException extends RuntimeException {\n    public DuplicateEmailException(String message) {\n        super(message);\n    }\n}\n", "GlobalExceptionHandler.java": "package com.training.userregistration.common.exception;\n\nimport com.training.userregistration.common.ErrorResponse;\nimport org.springframework.http.HttpStatus;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.web.bind.MethodArgumentNotValidException;\nimport org.springframework.web.bind.annotation.ExceptionHandler;\nimport org.springframework.web.bind.annotation.RestControllerAdvice;\n\nimport java.time.LocalDateTime;\nimport java.util.LinkedHashMap;\nimport java.util.Map;\n\n@RestControllerAdvice\npublic class GlobalExceptionHandler {\n\n    @ExceptionHandler(ResourceNotFoundException.class)\n    public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {\n        return buildError(HttpStatus.NOT_FOUND, \"Resource not found\", ex.getMessage(), null);\n    }\n\n    @ExceptionHandler(DuplicateEmailException.class)\n    public ResponseEntity<ErrorResponse> handleDuplicate(DuplicateEmailException ex) {\n        return buildError(HttpStatus.CONFLICT, \"Duplicate resource\", ex.getMessage(), null);\n    }\n\n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {\n        Map<String, String> validationErrors = new LinkedHashMap<>();\n        ex.getBindingResult().getFieldErrors().forEach(error ->\n                validationErrors.putIfAbsent(error.getField(), error.getDefaultMessage()));\n\n        ErrorResponse body = new ErrorResponse(\n                LocalDateTime.now(),\n                HttpStatus.BAD_REQUEST.value(),\n                \"Validation failed\",\n                \"One or more fields contain invalid values\",\n                validationErrors\n        );\n        return ResponseEntity.badRequest().body(body);\n    }\n\n    @ExceptionHandler(Exception.class)\n    public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {\n        return buildError(\n                HttpStatus.INTERNAL_SERVER_ERROR,\n                \"Internal server error\",\n                \"An unexpected error occurred\",\n                null\n        );\n    }\n\n    private ResponseEntity<ErrorResponse> buildError(\n            HttpStatus status, String error, String message, Map<String, String> details) {\n        ErrorResponse body = new ErrorResponse(\n                LocalDateTime.now(), status.value(), error, message, details);\n        return ResponseEntity.status(status).body(body);\n    }\n}\n"};
+function copyText(value){navigator.clipboard.writeText(value).then(()=>toast("Copied to clipboard")).catch(()=>toast("Clipboard access was blocked by the browser."))}
+function copySource(name){const value=sourceFiles[name];if(value===undefined){toast("Source file not found.");return}copyText(value)}
+function toast(message){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.style.cssText="position:fixed;bottom:18px;right:18px;background:#172235;color:white;padding:10px 14px;border-radius:9px;z-index:99;box-shadow:0 4px 20px #0002";document.body.appendChild(t)}t.textContent=message;clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.remove(),1800)}
+Object.entries(sourceFiles).forEach(([name,code])=>{const node=document.getElementById("src-"+name);if(node)node.textContent=code.trim()});
+const tasks=[
+"Generated and extracted the Spring Boot project",
+"Verified Java 21 and Maven",
+"Replaced pom.xml and received BUILD SUCCESS",
+"Created all six packages in the correct base package",
+"Created the main application class and started it once",
+"Created the User model",
+"Created RegisterRequest, UpdateUserRequest and UserResponse",
+"Created PasswordConfig and OpenApiConfig",
+"Created common success/error response models, two custom exceptions and GlobalExceptionHandler",
+"Created UserService and understood its CRUD methods",
+"Created UserController and understood its endpoint mappings",
+"Ran mvn clean install successfully",
+"Started the application and opened Swagger UI",
+"Tested all CRUD endpoints",
+"Tested validation, duplicate email and not-found scenarios"
+];
+const list=document.getElementById("checkItems");
+tasks.forEach((task,index)=>{const row=document.createElement("div");row.className="check-row";const box=document.createElement("input");box.type="checkbox";box.id="task"+index;const label=document.createElement("label");label.htmlFor=box.id;label.textContent=task;row.append(box,label);list.appendChild(row)});
+function updateProgress(){const done=list.querySelectorAll("input:checked").length;document.getElementById("progressBar").style.width=(done/tasks.length*100)+"%";document.getElementById("progressLabel").textContent=done+" of "+tasks.length+" checkpoints complete";document.getElementById("completeMessage").style.display=done===tasks.length?"block":"none"}
+list.addEventListener("change",updateProgress);
+document.querySelectorAll("nav a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll("nav a").forEach(a=>a.classList.remove("active"));link.classList.add("active")}));
+const fullscreenButton=document.getElementById("fullscreenToggle");
+const fullscreenLabel=document.getElementById("fullscreenLabel");
+function syncFullscreenControl(){
+ const active=Boolean(document.fullscreenElement);
+ fullscreenLabel.textContent=active?"Exit fullscreen":"Fullscreen";
+ fullscreenButton.setAttribute("aria-label",active?"Exit fullscreen":"Enter fullscreen");
+}
+fullscreenButton.addEventListener("click",async()=>{
+ try{
+  if(document.fullscreenElement){await document.exitFullscreen();}
+  else{await document.documentElement.requestFullscreen();}
+ }catch(error){
+  toast("Fullscreen is unavailable in this browser or viewing mode.");
+ }
+});
+document.addEventListener("fullscreenchange",syncFullscreenControl);
+syncFullscreenControl();
+
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const note = document.createElement('div');
+  note.className = 'callout';
+  note.innerHTML = '<b>Response format update:</b> Successful API calls now return <code>success</code>, <code>message</code>, <code>data</code> and <code>timestamp</code>. Errors return <code>timestamp</code>, <code>status</code>, <code>error</code>, <code>message</code> and optional <code>validationErrors</code>.';
+  const target = document.querySelector('main') || document.body;
+  target.prepend(note);
+});
+</script>
+</body></html>
