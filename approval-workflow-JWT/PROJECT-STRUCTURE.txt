@@ -1,0 +1,6 @@
+JWT Cookie Authentication API
+
+Root files: pom.xml, README.md, .gitignore, .env.example
+Application: src/main/java/com/example/jwtauth
+Configuration: src/main/resources/application.properties
+Documentation: docs/API-TESTING.md, docs/PROJECT-NOTES.md
