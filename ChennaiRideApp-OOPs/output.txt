@@ -1,0 +1,372 @@
+﻿
+==============================================================================
+  CHENNAI RIDE APP - one simulated day
+==============================================================================
+  Clock starts at 08:30. Customers: 6, captains: 8
+    CAP-2001 Murugan (Bike)    Available    T. Nagar           dues Γé╣0.00, rating -
+    CAP-2002 Selvam (Bike)     Available    Nungambakkam       dues Γé╣0.00, rating -
+    CAP-2003 Ravi (Auto)       Available    Chennai Central    dues Γé╣470.00, rating -
+    CAP-2004 Siva (Auto)       Available    Mylapore           dues Γé╣0.00, rating -
+    CAP-2005 Dinesh (Cab Economy) Available    Chennai Central    dues Γé╣0.00, rating -
+    CAP-2006 Prakash (Cab Economy) Available    Anna Nagar         dues Γé╣540.00, rating 3.5 (6)
+    CAP-2007 Arjun (Cab Premium) Available    Adyar              dues Γé╣0.00, rating -
+    CAP-2008 Suresh (Cab Premium) KYC pending  Koyambedu          dues Γé╣0.00, rating -
+
+==============================================================================
+  1. Fare estimates: Egmore -> Tambaram at 9:10 AM
+==============================================================================
+  Vehicle       Distance Trip time   Surge   Est. total  Captain ETA
+  Bike           23.8 km     51 min   x1.1       Γé╣184.22        6 min
+  Auto           23.8 km     65 min   x1.1       Γé╣406.33        5 min
+  Cab Economy    23.8 km     45 min   x1.1       Γé╣520.56        4 min
+  Cab Premium    23.8 km     45 min   x1.6     Γé╣1,085.28  none nearby
+
+  --- Booking guard rails (each one must be refused politely) ---
+  Try: 4 passengers on an Auto -> REFUSED (InvalidBookingException): Auto seats 3, but 4 passenger(s) requested
+  Try: drop in Bengaluru -> REFUSED (OutOfServiceAreaException): Drop Bengaluru is outside the Chennai Metro service area
+  Try: pickup 24 km from where Arun is -> REFUSED (InvalidBookingException): Pickup Tambaram is 23.8 km from Arun Kumar's current location (max 1 km)
+  Try: trip of 0 km -> REFUSED (InvalidBookingException): Trip of 0.0 km is not allowed (between 0.5 and 60 km)
+  Try: unknown coupon -> REFUSED (InvalidBookingException): Unknown coupon: FREEFOREVER
+
+==============================================================================
+  2. Happy path: Cab Economy Egmore -> Tambaram, paid by Wallet
+==============================================================================
+  Arun's wallet before: Γé╣1,000.00
+  Assigned: CAP-2005 Dinesh (Cab Economy), Cab Economy Maruti Dzire (TN-10-EF-3001, White) [AC=yes, luggage=2]
+  Offer log:
+    OFFERED   CAP-2005 Dinesh (1.7 km away)
+    ACCEPTED  CAP-2005 Dinesh (ETA 4 min)
+  Payment: SUCCESS - Paid Γé╣520.56 by WALLET - ride completed
+  Timeline of RIDE-5001:
+  09:10  Requested        Requested Cab Economy: Egmore -> Tambaram (surge x1.1)
+  09:10  Captain assigned Dinesh (TN-10-EF-3001) assigned, ETA 09:14
+  09:14  Captain arrived  Dinesh arrived at Egmore
+  09:15  In progress      OTP verified - trip started, expected drop 10:00
+  10:00  In progress      Reached drop point Tambaram
+  10:00  In progress      Receipt generated: total Γé╣520.56
+  10:00  Completed        Paid Γé╣520.56 by WALLET - ride completed
+  +--------------------------------------------------+
+  | FARE RECEIPT - Cab Economy                       |
+  +--------------------------------------------------+
+  | Base fare                                 Γé╣50.00 |
+  | Distance 23.80 km                        Γé╣333.20 |
+  | Time 45 min                               Γé╣67.50 |
+  | Surge x1.1                                Γé╣45.07 |
+  | Trip fare                                Γé╣495.77 |
+  | Subtotal                                 Γé╣495.77 |
+  | GST 5%                                    Γé╣24.79 |
+  | TOTAL                                    Γé╣520.56 |
+  +--------------------------------------------------+
+  Arun's wallet after: Γé╣479.44
+  Notifications for Arun Kumar (CUS-1001):
+    09:10 [PUSH] RIDE_REQUESTED      RIDE-5001: looking for a Cab Economy (surge x1.1)
+    09:10 [PUSH] CAPTAIN_ASSIGNED    Dinesh (Maruti Dzire TN-10-EF-3001) is coming, ETA 09:14. Your OTP is 5130
+    09:10 [SMS ] CAPTAIN_ASSIGNED    Dinesh (Maruti Dzire TN-10-EF-3001) is coming, ETA 09:14. Your OTP is 5130
+    09:14 [PUSH] CAPTAIN_ARRIVED     Dinesh has arrived at Egmore
+    09:15 [PUSH] RIDE_STARTED        Trip started, expected drop 10:00
+    10:00 [PUSH] TRIP_ENDED          You have reached Tambaram. Amount due Γé╣520.56
+    10:00 [PUSH] PAYMENT_SUCCESS     Wallet debited Γé╣520.56, balance now Γé╣479.44
+    10:00 [SMS ] PAYMENT_SUCCESS     Wallet debited Γé╣520.56, balance now Γé╣479.44
+    10:00 [PUSH] RIDE_COMPLETED      RIDE-5001 completed. Thank you for riding!
+    10:00 [SMS ] RIDE_COMPLETED      RIDE-5001 completed. Thank you for riding!
+
+==============================================================================
+  3. Rejections: long Bike trip, nearest captain only takes short trips
+==============================================================================
+  Offer log:
+    OFFERED   CAP-2001 Murugan (0.0 km away)
+    REJECTED  CAP-2001 Murugan: trip is 15.7 km, prefers up to 8 km
+    OFFERED   CAP-2002 Selvam (1.9 km away)
+    ACCEPTED  CAP-2002 Selvam (ETA 7 min)
+  Murugan acceptance rate: 0%
+  Payment: SUCCESS - Paid Γé╣140.16 by CASH - ride completed
+  Cash ride done. Selvam now owes the platform Γé╣33.37
+  +--------------------------------------------------+
+  | FARE RECEIPT - Bike                              |
+  +--------------------------------------------------+
+  | Base fare                                 Γé╣15.00 |
+  | Distance 15.67 km                         Γé╣78.35 |
+  | Time 56 min                               Γé╣28.00 |
+  | Surge x1.1                                Γé╣12.14 |
+  | Trip fare                                Γé╣133.49 |
+  | Subtotal                                 Γé╣133.49 |
+  | GST 5%                                     Γé╣6.67 |
+  | TOTAL                                    Γé╣140.16 |
+  +--------------------------------------------------+
+
+==============================================================================
+  4. Late cancellation: customer cancels 4 minutes after assignment
+==============================================================================
+  Siva assigned at 11:23
+  Bhavya cancels at 11:27 -> fee Γé╣30.00 (not charged now, stored for her next ride)
+  Outstanding fees: [Γé╣30.00 (Customer changed plans, RIDE-5003, owed to Siva)]
+  Siva is Available again
+  Timeline:
+  11:23  Requested        Requested Auto: T. Nagar -> Chromepet (surge x1.0)
+  11:23  Captain assigned Siva (TN-07-CD-2002) assigned, ETA 11:31
+  11:27  Cancelled        Cancelled by CUSTOMER: Customer changed plans (fee Γé╣30.00)
+
+==============================================================================
+  5. No-show: captain waits 5 minutes and cancels
+==============================================================================
+  Selvam arrived at 11:41 and waits...
+  Try: report no-show after 3 minutes -> REFUSED (InvalidRideStatusException): Captain must wait 5 minutes before reporting a no-show (waited 3)
+  After 5 minutes the captain reports a no-show: fee Γé╣25.00
+  Divya's outstanding fees: [Γé╣25.00 (Customer did not show up, RIDE-5004, owed to Selvam)]
+  Timeline:
+  11:32  Requested        Requested Bike: Anna Nagar -> Egmore (surge x1.0)
+  11:32  Captain assigned Selvam (TN-09-AB-1002) assigned, ETA 11:41
+  11:41  Captain arrived  Selvam arrived at Anna Nagar
+  11:46  Cancelled        Cancelled by CAPTAIN: Customer did not show up (fee Γé╣25.00)
+
+==============================================================================
+  6. Wrong OTP twice then right; then a ride with 3 wrong OTPs
+==============================================================================
+  OTP 0000 -> Wrong OTP - 2 attempt(s) left
+  OTP 1111 -> Wrong OTP - 1 attempt(s) left
+  Correct OTP accepted, trip started at 12:14
+  Payment: SUCCESS - Paid Γé╣40.11 by CASH - ride completed
+  +--------------------------------------------------+
+  | FARE RECEIPT - Bike                              |
+  +--------------------------------------------------+
+  | Base fare                                 Γé╣15.00 |
+  | Distance 3.94 km                          Γé╣19.70 |
+  | Time 7 min                                 Γé╣3.50 |
+  | Trip fare                                 Γé╣38.20 |
+  | Subtotal                                  Γé╣38.20 |
+  | GST 5%                                     Γé╣1.91 |
+  | TOTAL                                     Γé╣40.11 |
+  +--------------------------------------------------+
+
+  --- Another ride: three wrong OTPs ---
+  OTP 0001 -> Wrong OTP - 2 attempt(s) left
+  OTP 0002 -> Wrong OTP - 1 attempt(s) left
+  OTP 0003 -> Wrong OTP 3 times - ride cancelled automatically (no fee)
+  Ride is now Cancelled (OTP_FAILED, fee Γé╣0.00); Murugan is Available again
+
+==============================================================================
+  7. Change destination mid-trip, and end early on another ride
+==============================================================================
+  Bhavya still owes: [Γé╣30.00 (Customer changed plans, RIDE-5003, owed to Siva)]
+  Halfway (13:16): Bhavya changes the destination to Chromepet
+  Try: change the destination a second time -> REFUSED (InvalidRideStatusException): Destination can be changed only once per ride
+  Payment: SUCCESS - Paid Γé╣248.75 by UPI - ride completed
+  Timeline of RIDE-5007:
+  12:59  Requested        Requested Auto: T. Nagar -> Chennai Airport (surge x1.0)
+  12:59  Captain assigned Siva (TN-07-CD-2002) assigned, ETA 13:07
+  13:07  Captain arrived  Siva arrived at T. Nagar
+  13:07  In progress      OTP verified - trip started, expected drop 13:25
+  13:16  In progress      Destination changed near Mid-way point -> new drop Chromepet, expected drop 13:36
+  13:36  In progress      Reached drop point Chromepet
+  13:36  In progress      Receipt generated: total Γé╣248.75
+  13:36  Completed        Paid Γé╣248.75 by UPI - ride completed
+  +--------------------------------------------------+
+  | FARE RECEIPT - Auto                              |
+  +--------------------------------------------------+
+  | Base fare                                 Γé╣25.00 |
+  | Distance 13.90 km                        Γé╣152.90 |
+  | Time 29 min                               Γé╣29.00 |
+  | Trip fare                                Γé╣206.90 |
+  | Previous cancellation/no-show fees        Γé╣30.00 |
+  | Subtotal                                 Γé╣236.90 |
+  | GST 5%                                    Γé╣11.85 |
+  | TOTAL                                    Γé╣248.75 |
+  +--------------------------------------------------+
+
+  --- End early ---
+  Fathima asks to stop at 13:51 (planned drop was 14:04)
+  Timeline of RIDE-5008:
+  13:41  Requested        Requested Cab Economy: Chennai Central -> Chennai Airport (surge x1.0)
+  13:41  Captain assigned Dinesh (TN-10-EF-3001) assigned, ETA 13:42
+  13:42  Captain arrived  Dinesh arrived at Chennai Central
+  13:42  In progress      OTP verified - trip started, expected drop 14:04
+  13:51  In progress      Trip ended early at Mid-way point
+  13:51  In progress      Receipt generated: total Γé╣154.58
+  13:51  Completed        Paid Γé╣154.58 by WALLET - ride completed
+  +--------------------------------------------------+
+  | FARE RECEIPT - Cab Economy                       |
+  +--------------------------------------------------+
+  | Base fare                                 Γé╣50.00 |
+  | Distance 5.98 km                          Γé╣83.72 |
+  | Time 9 min                                Γé╣13.50 |
+  | Trip fare                                Γé╣147.22 |
+  | Subtotal                                 Γé╣147.22 |
+  | GST 5%                                     Γé╣7.36 |
+  | TOTAL                                    Γé╣154.58 |
+  +--------------------------------------------------+
+
+==============================================================================
+  8. UPI failure during a bank outage -> pending -> refused booking -> Cash retry
+==============================================================================
+  Pay by UPI at 14:13: FAILED - UPI failed: the bank behind eswar@okhdfcbank is facing an outage
+  Ride status: Payment pending
+  Try: Eswar tries to book another ride -> REFUSED (PaymentPendingException): Eswar P must first pay for RIDE-5009 (Γé╣42.68 pending)
+  Retry with Cash: SUCCESS - Paid Γé╣42.68 by CASH - ride completed
+  Ride status: Completed
+  Try: pay the completed ride again -> REFUSED (InvalidRideStatusException): Nothing to pay: RIDE-5009 is Completed
+  +--------------------------------------------------+
+  | FARE RECEIPT - Bike                              |
+  +--------------------------------------------------+
+  | Base fare                                 Γé╣15.00 |
+  | Distance 4.33 km                          Γé╣21.65 |
+  | Time 8 min                                 Γé╣4.00 |
+  | Trip fare                                 Γé╣40.65 |
+  | Subtotal                                  Γé╣40.65 |
+  | GST 5%                                     Γé╣2.03 |
+  | TOTAL                                     Γé╣42.68 |
+  +--------------------------------------------------+
+
+==============================================================================
+  9. Cash dues: Ravi crosses Rs.500 and is skipped for the next cash ride
+==============================================================================
+  Ravi's dues before: Γé╣470.00 (limit Γé╣500.00)
+  Payment: SUCCESS - Paid Γé╣309.78 by CASH - ride completed
+  Ravi did the cash ride (total Γé╣309.78). Dues now Γé╣543.76, blocked for cash: true
+  Next cash ride offer log:
+    SKIPPED   CAP-2003 Ravi: blocked for cash rides (owes Γé╣543.76)
+    OFFERED   CAP-2004 Siva (5.1 km away)
+    ACCEPTED  CAP-2004 Siva (ETA 11 min)
+  Payment: SUCCESS - Paid Γé╣50.09 by CASH - ride completed
+  Done by Siva.
+  Ravi settles his dues with the platform -> dues Γé╣0.00, blocked: false
+
+==============================================================================
+  10. Night ride at 11:30 PM with coupon FIRSTRIDE (and Divya's old no-show fee)
+==============================================================================
+  Divya owes: [Γé╣25.00 (Customer did not show up, RIDE-5004, owed to Selvam)]
+  Timeline of RIDE-5012:
+  23:30  Requested        Requested Auto: Mylapore -> Guindy (surge x1.0)
+  23:30  Captain assigned Siva (TN-07-CD-2002) assigned, ETA 23:31
+  23:31  Captain arrived  Siva arrived at Mylapore
+  23:37  In progress      OTP verified - trip started, expected drop 23:50
+  23:50  In progress      Reached drop point Guindy
+  23:50  In progress      Receipt generated: total Γé╣109.19
+  23:50  Completed        Paid Γé╣109.19 by CASH - ride completed
+  +--------------------------------------------------+
+  | FARE RECEIPT - Auto                              |
+  +--------------------------------------------------+
+  | Base fare                                 Γé╣25.00 |
+  | Distance 6.09 km                          Γé╣66.99 |
+  | Time 13 min                               Γé╣13.00 |
+  | Waiting charge (6 min waited)              Γé╣3.00 |
+  | Night charge (20%)                        Γé╣21.00 |
+  | Trip fare                                Γé╣128.99 |
+  | Coupon FIRSTRIDE                         -Γé╣50.00 |
+  | Previous cancellation/no-show fees        Γé╣25.00 |
+  | Subtotal                                 Γé╣103.99 |
+  | GST 5%                                     Γé╣5.20 |
+  | TOTAL                                    Γé╣109.19 |
+  +--------------------------------------------------+
+  Divya's outstanding fees now: []
+  Try: Divya uses FIRSTRIDE again -> REFUSED (InvalidBookingException): Coupon FIRSTRIDE was already used by Divya M
+
+==============================================================================
+  11. Ratings, leaderboard and flagged captains
+==============================================================================
+  RIDE-5001: Arun Kumar rated Dinesh 5 stars
+  RIDE-5002: Bhavya Raj rated Selvam 4 stars
+  RIDE-5005: Karthik S rated Murugan 5 stars
+  RIDE-5007: Bhavya Raj rated Siva 3 stars
+  RIDE-5008: Fathima N rated Dinesh 5 stars
+  RIDE-5009: Eswar P rated Selvam 4 stars
+  RIDE-5010: Arun Kumar rated Ravi 5 stars
+  RIDE-5011: Fathima N rated Siva 4 stars
+  RIDE-5012: Divya M rated Siva 5 stars
+  Try: rate a cancelled ride -> REFUSED (InvalidRideStatusException): Only a completed ride can be rated; RIDE-5003 is Cancelled
+  Try: rate a ride twice -> REFUSED (InvalidRideStatusException): The customer already rated RIDE-5001
+
+  --- Leaderboard (average, then number of ratings) ---
+  1. Dinesh    Cab Economy  avg 5.00 from 2 rating(s), acceptance 100%
+  2. Murugan   Bike         avg 5.00 from 1 rating(s), acceptance 67%
+  3. Ravi      Auto         avg 5.00 from 1 rating(s), acceptance 100%
+  4. Siva      Auto         avg 4.00 from 3 rating(s), acceptance 100%
+  5. Selvam    Bike         avg 4.00 from 2 rating(s), acceptance 100%
+  6. Prakash   Cab Economy  avg 3.50 from 6 rating(s), acceptance 100%
+
+  --- Flagged captains (average below 4.0 with 5+ ratings) ---
+  FLAGGED: CAP-2006 Prakash (Cab Economy) - average 3.50 from 6 ratings
+
+==============================================================================
+  12. End-of-day report
+==============================================================================
+
+  --- All rides ---
+  RIDE-5001  Arun     Completed       Cab Economy  Γé╣520.56    Egmore -> Tambaram
+  RIDE-5002  Bhavya   Completed       Bike         Γé╣140.16    T. Nagar -> Sholinganallur
+  RIDE-5003  Bhavya   Cancelled       Auto         -          T. Nagar -> Chromepet
+  RIDE-5004  Divya    Cancelled       Bike         -          Anna Nagar -> Egmore
+  RIDE-5005  Karthik  Completed       Bike         Γé╣40.11     Guindy -> Adyar
+  RIDE-5006  Karthik  Cancelled       Bike         -          Guindy -> Velachery
+  RIDE-5007  Bhavya   Completed       Auto         Γé╣248.75    T. Nagar -> Chromepet
+  RIDE-5008  Fathima  Completed       Cab Economy  Γé╣154.58    Chennai Central -> Mid-way point
+  RIDE-5009  Eswar    Completed       Bike         Γé╣42.68     Egmore -> T. Nagar
+  RIDE-5010  Arun     Completed       Auto         Γé╣309.78    Chennai Central -> Sholinganallur
+  RIDE-5011  Fathima  Completed       Auto         Γé╣50.09     Chennai Central -> Egmore
+  RIDE-5012  Divya    Completed       Auto         Γé╣109.19    Mylapore -> Guindy
+
+  --- Earnings ---
+  Date 2025-06-16
+  Captain   Name       Rides     Earnings    Cash held      Digital    Dues owed
+  CAP-2005  Dinesh         2      Γé╣514.40        Γé╣0.00      Γé╣675.14        Γé╣0.00
+  CAP-2002  Selvam         2      Γé╣159.31      Γé╣182.84        Γé╣0.00       Γé╣43.53
+  CAP-2001  Murugan        1       Γé╣30.56       Γé╣40.11        Γé╣0.00        Γé╣9.55
+  CAP-2004  Siva           3      Γé╣290.87      Γé╣159.28      Γé╣248.75       Γé╣57.93
+  CAP-2003  Ravi           1      Γé╣236.02      Γé╣309.78        Γé╣0.00        Γé╣0.00
+
+  Paid by customers ........ Γé╣1,615.90
+  Captain earnings ......... Γé╣1,231.16
+  Platform commission ...... Γé╣307.79
+  GST (government) ......... Γé╣76.95
+  Cash collected ........... Γé╣692.01
+  Digital collected ........ Γé╣923.89
+  Books balanced: YES
+SelfCheck - Chennai Ride App
+----------------------------------------------------------------
+PASS  01 Money.of("10.005") rounds HALF_UP to 10.01
+PASS  02 Money.of(10).minus(Money.of(20)) -> IllegalArgumentException
+PASS  03 Bike with a Karnataka plate -> IllegalArgumentException
+PASS  04 Bike, 1 km, 3 min -> minimum fare 25.00
+PASS  05 Worked Example 1: subtotal 227.50, GST 11.38, total 238.88
+PASS  06 Worked Example 2: trip fare 194.52, subtotal 169.52, GST 8.48, total 178.00
+PASS  06b Example 2 lines: waiting 3.00, surge 26.60, night 31.92, coupon 50.00
+PASS  07 Surge: peak + hotspot + 4 open requests + 2 free captains = 1.8
+PASS  08 Surge: 0 free captains at 3 PM = 1.5
+PASS  08b Surge is capped at 2.0
+PASS  09 Booking while a ride is active -> ActiveRideExistsException
+PASS  10 4 passengers on an Auto -> InvalidBookingException
+PASS  10b Drop outside Chennai -> OutOfServiceAreaException
+PASS  10c Unknown coupon -> InvalidBookingException
+PASS  10d bookRide without payment method defaults to Cash
+PASS  11 start() while CAPTAIN_ASSIGNED -> InvalidRideStatusException
+PASS  11b Arriving before the ETA -> InvalidRideStatusException (no teleporting)
+PASS  15 Customer cancels within 2 minutes -> fee 0
+PASS  12 Cancelling an IN_PROGRESS ride -> InvalidRideStatusException
+PASS  19 Captain on a ride calls goOffline() -> CaptainBusyException
+PASS  14 Changing destination twice -> second call throws
+PASS  14b Ride has no setStatus() method (encapsulation)
+PASS  13 Third wrong OTP -> CANCELLED, OTP_FAILED, fee 0
+PASS  13b Captain is free again after the OTP cancellation
+PASS  20 Rating a cancelled ride -> InvalidRideStatusException
+PASS  22 Another customer asks for the OTP -> IllegalArgumentException
+PASS  16 Wallet 50 vs fare 238.88 -> InsufficientWalletBalanceException, balance still 50
+PASS  17 Paying a COMPLETED ride again -> InvalidRideStatusException
+PASS  17b A payment object can be used only once -> IllegalStateException
+PASS  23 getRideHistory().add(...) -> UnsupportedOperationException
+PASS  18 Captain with 540 dues on a cash ride -> not eligible (blocked for cash rides (owes Γé╣540.00))
+PASS  18b Same captain is fine for a non-cash ride
+PASS  18c KYC-pending captain is not eligible
+PASS  18d Captain flagged only with 5+ ratings below 4.0
+PASS  24b Captain cancels after accepting -> re-matched with a different captain
+PASS  21 SmsNotifier.handles(RIDE_STARTED) is false and handles(RIDE_COMPLETED) is true
+PASS  24 Two Money.of(20) objects are equal with the same hashCode
+PASS  24f Locations are equal by coordinates, not by name
+PASS  24c Egmore -> Tambaram haversine distance is about 24 km
+PASS  24d Vehicle.calculateBaseFare is final
+PASS  24e CabPremium overrides the average speed (42) while CabEconomy keeps 40
+PASS  25a Worked Example 3: ride captain earns 115.62
+PASS  25b Worked Example 3: no-show captain earns 20.00, commission 33.90, GST 8.48
+PASS  25c Worked Example 3: ride captain adds 62.38 to dues
+PASS  25d Example 3 books balance
+PASS  25 End of the day: EarningsService.isBalanced() is true
+----------------------------------------------------------------
+Result: 46 PASS, 0 FAIL (total 46)

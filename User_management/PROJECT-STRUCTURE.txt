@@ -1,0 +1,17 @@
+user-management-project/
+├── pom.xml
+├── README.md
+├── .gitignore
+└── src/
+    └── main/
+        ├── java/com/training/userregistration/
+        │   ├── UserRegistrationApplication.java
+        │   ├── common/
+        │   ├── config/
+        │   ├── controller/
+        │   ├── dto/
+        │   ├── exception/
+        │   ├── model/
+        │   ├── repository/
+        │   └── service/
+        └── resources/application.properties

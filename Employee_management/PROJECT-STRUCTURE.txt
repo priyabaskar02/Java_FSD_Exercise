@@ -1,0 +1,33 @@
+employee-management-project/
+├── pom.xml
+├── README.md
+├── PROJECT-STRUCTURE.txt
+├── .gitignore
+└── src/main/
+    ├── resources/
+    │   └── application.properties
+    └── java/com/training/employeemanagement/
+        ├── EmployeeManagementApplication.java
+        ├── common/
+        │   ├── ApiErrorResponse.java
+        │   └── ApiResponse.java
+        ├── config/
+        │   └── OpenApiConfig.java
+        ├── controller/
+        │   └── EmployeeController.java
+        ├── dto/
+        │   ├── CreateEmployeeRequest.java
+        │   ├── EmployeeResponse.java
+        │   ├── StatusUpdateRequest.java
+        │   └── UpdateEmployeeRequest.java
+        ├── exception/
+        │   ├── DuplicateEmailException.java
+        │   ├── GlobalExceptionHandler.java
+        │   └── ResourceNotFoundException.java
+        ├── model/
+        │   ├── Employee.java
+        │   └── EmployeeStatus.java
+        ├── repository/
+        │   └── EmployeeRepository.java
+        └── service/
+            └── EmployeeService.java
