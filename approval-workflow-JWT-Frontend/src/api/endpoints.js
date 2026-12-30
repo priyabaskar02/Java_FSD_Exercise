@@ -14,17 +14,27 @@ export const auth = {
   register: (body) => api.post('/auth/register', body), // { name, email, password }
   refresh: () => api.post('/auth/refresh'),
   logout: () => api.post('/auth/logout'),
+  me: () => api.get('/auth/me'),
 };
 
 export const userApi = {
   profile: () => api.get('/users/profile'),
   dashboard: () => api.get('/users/dashboard'),
+  list: () => api.get('/users'),
 };
 
 export const requestApi = {
   list: () => api.get('/requests'),
+  detail: (id) => api.get(`/requests/${id}`),
   create: (body) => api.post('/requests', body),
-  approve: (id) => api.put(`/requests/${id}/approve`),
+  update: (id, body) => api.put(`/requests/${id}`, body),
+  remove: (id) => api.delete(`/requests/${id}`),
+  submit: (id) => api.post(`/requests/${id}/submit`),
+  approve: (id, body = {}) => api.put(`/requests/${id}/approve`, body),
+  reject: (id, body = {}) => api.put(`/requests/${id}/reject`, body),
+  escalate: (id, body = {}) => api.put(`/requests/${id}/escalate`, body),
+  assign: (id, body) => api.put(`/requests/${id}/assign`, body),
+  close: (id, body = {}) => api.put(`/requests/${id}/close`, body),
 };
 
 export const adminApi = {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { adminApi, unwrap } from '../api/endpoints.js';
+import { adminApi, userApi, unwrap } from '../api/endpoints.js';
 import { getUserRoles } from '../utils/roles.js';
 import Field from '../components/Field.jsx';
 import Modal from '../components/Modal.jsx';
@@ -22,7 +22,12 @@ export default function AdminUsersPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await adminApi.users();
+      let res;
+      try {
+        res = await userApi.list();
+      } catch {
+        res = await adminApi.users();
+      }
       const data = unwrap(res);
       setUsers(Array.isArray(data) ? data : data?.content || []);
     } catch (err) {
@@ -82,7 +87,7 @@ export default function AdminUsersPage() {
       <div className="page-head">
         <div>
           <h1>Admin · Users</h1>
-          <p className="muted small mono">GET /api/admin/users · POST /api/admin/users · PUT /api/admin/users/{'{id}'}/roles</p>
+          <p className="muted small mono">GET /api/users · GET /api/admin/users · POST /api/admin/users · PUT /api/admin/users/{'{id}'}/roles</p>
         </div>
         <button className="btn" onClick={() => setShowCreate(true)}>+ Create User</button>
       </div>
