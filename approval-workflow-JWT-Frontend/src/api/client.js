@@ -8,17 +8,34 @@ export function createApiError(message, status, errors = {}) {
   return apiError;
 }
 
+const rawBaseUrl = import.meta.env.VITE_API_BASE_URL || '/api';
+const normalizedBaseUrl = rawBaseUrl.replace(/\/+$/, '');
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: normalizedBaseUrl,
   withCredentials: true,
   xsrfCookieName: 'XSRF-TOKEN',
   xsrfHeaderName: 'X-XSRF-TOKEN',
 });
 
 const UNSAFE = ['post', 'put', 'patch', 'delete'];
+let csrfAttempted = false;
+
 api.interceptors.request.use(async (config) => {
-  if (UNSAFE.includes(config.method) && !document.cookie.includes('XSRF-TOKEN=')) {
-    await axios.get('/api/auth/csrf', { withCredentials: true });
+  const method = String(config.method || '').toLowerCase();
+  const isAuthCall = String(config.url || '').includes('/auth/');
+  if (
+    UNSAFE.includes(method) &&
+    !isAuthCall &&
+    !csrfAttempted &&
+    !document.cookie.includes('XSRF-TOKEN=')
+  ) {
+    csrfAttempted = true;
+    try {
+      await axios.get(`${normalizedBaseUrl}/auth/csrf`, { withCredentials: true });
+    } catch {
+      // Backend does not expose /auth/csrf; continue without blocking request
+    }
   }
   return config;
 });
@@ -38,7 +55,7 @@ api.interceptors.response.use(
     const message =
       body?.message ??
       (status === 0
-        ? 'Cannot reach the Spring Boot backend on http://localhost:8080.'
+        ? 'Cannot reach the Spring Boot backend.'
         : `Unexpected error (${status})`);
     const apiError = createApiError(message, status, body?.errors);
 
